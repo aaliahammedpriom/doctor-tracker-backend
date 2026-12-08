@@ -1,5 +1,6 @@
 import { Request, Response } from "express";
 import mongoose from "mongoose";
+import { Doctor } from "../models/doctor.model";
 import { Patient } from "../models/patient.model";
 import { ApiError } from "../utils/ApiError";
 import { asyncHandler } from "../utils/asyncHandler";
@@ -16,7 +17,14 @@ export const getPatients = asyncHandler(async (req: Request, res: Response) => {
 
   if (search) {
     const regex = new RegExp(search, "i");
-    filter.$or = [{ name: regex }, { phone: regex }, { condition: regex }];
+    const matchingDoctors = await Doctor.find({ name: regex }).select("_id").lean();
+    const doctorIds = matchingDoctors.map((d) => d._id);
+    filter.$or = [
+      { name: regex },
+      { phone: regex },
+      { condition: regex },
+      ...(doctorIds.length > 0 ? [{ doctorId: { $in: doctorIds } }] : []),
+    ];
   }
 
   if (condition) {
