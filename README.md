@@ -1,0 +1,38 @@
+# Doctor Tracker — Backend API
+
+## Description
+Doctor Tracker Backend is a secure, RESTful Express + TypeScript API powering the Doctor Tracker administrative portal. It provides JWT-based authentication, Zod-validated CRUD operations for doctors and patients, server-side pagination/search/filtering with MongoDB indexes, and aggregation pipelines for dashboard analytics.
+
+## Setup Guide
+1. Clone the repository:
+   ```bash
+   git clone https://github.com/aaliahammedpriom/doctor-tracker-backend.git
+   cd doctor-tracker-backend
+   ```
+2. Install dependencies:
+   ```bash
+   npm install
+   ```
+3. Copy `.env.example` to `.env` and fill in your MongoDB Atlas URI, JWT secret, admin credentials, and Cloudinary keys:
+   ```bash
+   cp .env.example .env
+   ```
+4. Run in development:
+   ```bash
+   npm run dev
+   ```
+5. Build and run in production:
+   ```bash
+   npm run build
+   npm start
+   ```
+
+## System Architecture
+- **Express + TypeScript**: Modular MVC-style structure (`routes/`, `controllers/`, `models/`, `validators/`, `middleware/`).
+- **MongoDB + Mongoose**: Indexed schemas for `users`, `doctors` (`createdAt`, `{ specialization, createdAt }`), and `patients` (`{ doctorId, createdAt }`, `condition`, `name`).
+- **Authentication**: `bcrypt` password hashing + `jsonwebtoken` (HTTP-only cookie & Bearer token) protecting all `/api/doctors`, `/api/patients`, `/api/dashboard`, and `/api/upload` routes.
+- **Validation & Error Handling**: Zod schemas validate all request bodies; centralized `errorHandler` formats all errors as `{ success: false, message }`.
+
+## Technical Decisions
+1. **Zod over manual validation**: Using Zod schemas in `validate.middleware.ts` guarantees type-safe request parsing and consistent 400 validation error messages without boilerplate `if/else` checks in every controller.
+2. **MongoDB Aggregation Pipelines for Dashboard Stats**: Computing `patientsPerDoctor` and `dailyPatients` (last 30 days) directly in MongoDB avoids loading large patient collections into Node.js memory and scales cleanly as records grow.
