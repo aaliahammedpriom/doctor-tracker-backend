@@ -16,7 +16,7 @@ export const getPatients = asyncHandler(async (req: Request, res: Response) => {
 
   if (search) {
     const regex = new RegExp(search, "i");
-    filter.$or = [{ name: regex }, { phone: regex }];
+    filter.$or = [{ name: regex }, { phone: regex }, { condition: regex }];
   }
 
   if (condition) {
