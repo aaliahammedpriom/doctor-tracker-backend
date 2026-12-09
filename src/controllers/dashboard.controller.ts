@@ -11,26 +11,24 @@ export const getDashboardStats = asyncHandler(async (_req: Request, res: Respons
   const [totalDoctors, totalPatients, patientsPerDoctor, dailyPatients] = await Promise.all([
     Doctor.countDocuments(),
     Patient.countDocuments(),
-    Patient.aggregate([
-      { $group: { _id: "$doctorId", count: { $sum: 1 } } },
+    Doctor.aggregate([
       {
         $lookup: {
-          from: "doctors",
+          from: "patients",
           localField: "_id",
-          foreignField: "_id",
-          as: "doctor",
+          foreignField: "doctorId",
+          as: "patients",
         },
       },
-      { $unwind: { path: "$doctor", preserveNullAndEmptyArrays: true } },
       {
         $project: {
           _id: 0,
           doctorId: "$_id",
-          doctorName: { $ifNull: ["$doctor.name", "Unknown"] },
-          count: 1,
+          doctorName: "$name",
+          count: { $size: "$patients" },
         },
       },
-      { $sort: { count: -1 } },
+      { $sort: { count: -1, doctorName: 1 } },
       { $limit: 10 },
     ]),
     Patient.aggregate([
