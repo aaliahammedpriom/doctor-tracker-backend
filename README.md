@@ -41,3 +41,23 @@ Doctor Tracker Backend is a secure, RESTful Express + TypeScript API powering th
 1. **Zod over manual validation**: Using Zod schemas in `validate.middleware.ts` guarantees type-safe request parsing and consistent 400 validation error messages without boilerplate `if/else` checks in every controller.
 2. **MongoDB Aggregation Pipelines for Dashboard Stats**: Computing `patientsPerDoctor` and `dailyPatients` (last 30 days) directly in MongoDB avoids loading large patient collections into Node.js memory and scales cleanly as records grow.
 
+## API Endpoints
+| Method | Endpoint | Description | Auth |
+| :--- | :--- | :--- | :---: |
+| `GET` | `/health` | Server health check | No |
+| `POST` | `/api/auth/login` | Admin login (returns JWT + cookie) | No |
+| `POST` | `/api/auth/logout` | Admin logout | Yes |
+| `GET` | `/api/auth/me` | Get current authenticated admin | Yes |
+| `GET` | `/api/doctors` | List doctors (search, date/specialization filter, pagination) | Yes |
+| `POST` | `/api/doctors` | Create a new doctor | Yes |
+| `GET` | `/api/doctors/:id/patients` | Get doctor details & assigned patients | Yes |
+| `POST` | `/api/doctors/:id/patients` | Assign/create patient under a doctor | Yes |
+| `DELETE` | `/api/doctors/:id/patients/:patientId` | Unlink patient from doctor | Yes |
+| `GET` | `/api/patients` | List patients (search, date/condition filter, pagination) | Yes |
+| `POST` | `/api/patients` | Create a patient (with optional doctor) | Yes |
+| `GET` | `/api/patients/:id` | Get patient details & consulting doctors | Yes |
+| `PATCH` | `/api/patients/:id` | Update patient information | Yes |
+| `DELETE` | `/api/patients/:id` | Delete a patient | Yes |
+| `GET` | `/api/dashboard/stats` | Aggregated dashboard counts & chart data | Yes |
+| `GET` | `/api/upload/signature` | Cloudinary signed upload parameters | Yes |
+
