@@ -7,12 +7,31 @@ import { asyncHandler } from "../utils/asyncHandler";
 
 export const createPatient = asyncHandler(async (req: Request, res: Response) => {
   const { name, age, phone, condition, doctorId } = req.body;
+  const normalizedDoctorId = doctorId || null;
+
+  const existing = await Patient.findOne({
+    name: new RegExp(`^${name.trim()}$`, "i"),
+    age,
+    phone: phone.trim(),
+    condition: new RegExp(`^${condition.trim()}$`, "i"),
+    doctorId: normalizedDoctorId,
+  }).lean();
+
+  if (existing) {
+    throw new ApiError(
+      409,
+      normalizedDoctorId
+        ? "This patient is already assigned to this doctor for the same condition"
+        : "This unassigned patient with the same condition already exists"
+    );
+  }
+
   const patient = await Patient.create({
     name,
     age,
     phone,
     condition,
-    doctorId: doctorId || null,
+    doctorId: normalizedDoctorId,
   });
   res.status(201).json({ success: true, data: patient });
 });
