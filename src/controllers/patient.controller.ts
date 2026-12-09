@@ -66,6 +66,28 @@ export const getPatients = asyncHandler(async (req: Request, res: Response) => {
   });
 });
 
+export const getPatientById = asyncHandler(async (req: Request, res: Response) => {
+  const id = String(req.params.id);
+  if (!mongoose.Types.ObjectId.isValid(id)) {
+    throw new ApiError(400, "Invalid patient ID");
+  }
+
+  const patient = await Patient.findById(id)
+    .populate("doctorId", "name specialization hospital phone email")
+    .lean();
+
+  if (!patient) {
+    throw new ApiError(404, "Patient not found");
+  }
+
+  const relatedVisits = await Patient.find({ phone: patient.phone })
+    .populate("doctorId", "name specialization hospital phone email")
+    .sort({ createdAt: -1 })
+    .lean();
+
+  res.json({ success: true, data: { patient, relatedVisits } });
+});
+
 export const updatePatient = asyncHandler(async (req: Request, res: Response) => {
   const id = String(req.params.id);
   if (!mongoose.Types.ObjectId.isValid(id)) {
