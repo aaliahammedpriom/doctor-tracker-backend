@@ -1,5 +1,9 @@
 # Doctor Tracker — Backend API
 
+- **Live Backend API:** https://api.identio.me (Health: https://api.identio.me/health)
+- **Live Frontend:** https://identio.me
+- **Admin Demo Credentials:** `admin@identio.me` / `Admin@123456`
+
 ## Description
 Doctor Tracker Backend is a secure, RESTful Express + TypeScript API powering the Doctor Tracker administrative portal. It provides JWT-based authentication, Zod-validated CRUD operations for doctors and patients, server-side pagination/search/filtering with MongoDB indexes, and aggregation pipelines for dashboard analytics.
 
@@ -36,3 +40,4 @@ Doctor Tracker Backend is a secure, RESTful Express + TypeScript API powering th
 ## Technical Decisions
 1. **Zod over manual validation**: Using Zod schemas in `validate.middleware.ts` guarantees type-safe request parsing and consistent 400 validation error messages without boilerplate `if/else` checks in every controller.
 2. **MongoDB Aggregation Pipelines for Dashboard Stats**: Computing `patientsPerDoctor` and `dailyPatients` (last 30 days) directly in MongoDB avoids loading large patient collections into Node.js memory and scales cleanly as records grow.
+
