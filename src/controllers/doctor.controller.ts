@@ -103,6 +103,16 @@ export const addPatientToDoctor = asyncHandler(async (req: Request, res: Respons
     throw new ApiError(404, "Doctor not found");
   }
 
+  const existing = await Patient.findOne({
+    doctorId: id,
+    phone: req.body.phone,
+    condition: new RegExp(`^${req.body.condition.trim()}$`, "i"),
+  }).lean();
+
+  if (existing) {
+    throw new ApiError(409, "This patient is already assigned to this doctor for the same condition");
+  }
+
   const patient = await Patient.create({ ...req.body, doctorId: id });
   res.status(201).json({ success: true, data: patient });
 });
