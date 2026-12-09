@@ -5,7 +5,7 @@ export interface IPatient extends Document {
   age: number;
   phone: string;
   condition: string;
-  doctorId: mongoose.Types.ObjectId;
+  doctorId?: mongoose.Types.ObjectId | null;
   createdAt: Date;
   updatedAt: Date;
 }
@@ -16,7 +16,7 @@ const patientSchema = new Schema<IPatient>(
     age: { type: Number, required: true, min: 0, max: 150 },
     phone: { type: String, required: true, trim: true },
     condition: { type: String, required: true, trim: true },
-    doctorId: { type: Schema.Types.ObjectId, ref: "Doctor", required: true },
+    doctorId: { type: Schema.Types.ObjectId, ref: "Doctor", required: false, default: null },
   },
   { timestamps: true }
 );

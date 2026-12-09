@@ -5,6 +5,18 @@ import { Patient } from "../models/patient.model";
 import { ApiError } from "../utils/ApiError";
 import { asyncHandler } from "../utils/asyncHandler";
 
+export const createPatient = asyncHandler(async (req: Request, res: Response) => {
+  const { name, age, phone, condition, doctorId } = req.body;
+  const patient = await Patient.create({
+    name,
+    age,
+    phone,
+    condition,
+    doctorId: doctorId || null,
+  });
+  res.status(201).json({ success: true, data: patient });
+});
+
 export const getPatients = asyncHandler(async (req: Request, res: Response) => {
   const page = Math.max(1, Number(req.query.page) || 1);
   const limit = Math.min(50, Math.max(1, Number(req.query.limit) || 10));

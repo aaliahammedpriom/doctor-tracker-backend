@@ -124,10 +124,14 @@ export const deletePatientFromDoctor = asyncHandler(async (req: Request, res: Re
     throw new ApiError(400, "Invalid doctor or patient ID");
   }
 
-  const deleted = await Patient.findOneAndDelete({ _id: patientId, doctorId: id });
-  if (!deleted) {
+  const unlinked = await Patient.findOneAndUpdate(
+    { _id: patientId, doctorId: id },
+    { $set: { doctorId: null } },
+    { new: true }
+  );
+  if (!unlinked) {
     throw new ApiError(404, "Patient not found for this doctor");
   }
 
-  res.json({ success: true, data: { message: "Patient deleted from doctor list" } });
+  res.json({ success: true, data: { message: "Patient unlinked from doctor" } });
 });
